@@ -9,6 +9,7 @@
   --sticker:#FFC93C; --sticker-ink:#1A1D3A;
   --good:#12754A; --good-bg:#DDF3E7; --bad:#B3261E; --bad-bg:#FBE3E1;
   --code-bg:#E2E5F3;
+  --fur:#B8642B; --fur-dk:#8E4A1C; --belly:#F6E3C5; --spy:#1A1D3A; --shade:#14162B;
   --display:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif;
   --body:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;
   --mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
@@ -18,13 +19,15 @@
   --accent:#98A1FF; --accent-ink:#12142A;
   --sticker:#FFC93C; --sticker-ink:#1A1D3A;
   --good:#6FD9A4; --good-bg:#173B2C; --bad:#FF9D94; --bad-bg:#472220;
-  --code-bg:#2A2E55; color-scheme:dark } }
+  --code-bg:#2A2E55;
+  --fur:#D98A4E; --fur-dk:#A9622E; --belly:#F6E3C5; --spy:#5A61A8; --shade:#14162B; color-scheme:dark } }
 :root[data-theme="dark"]{
   --bg:#12142A; --surface:#1C1F3D; --ink:#E9EAF6; --muted:#A3A7C7; --line:#353A63;
   --accent:#98A1FF; --accent-ink:#12142A;
   --sticker:#FFC93C; --sticker-ink:#1A1D3A;
   --good:#6FD9A4; --good-bg:#173B2C; --bad:#FF9D94; --bad-bg:#472220;
-  --code-bg:#2A2E55; color-scheme:dark }
+  --code-bg:#2A2E55;
+  --fur:#D98A4E; --fur-dk:#A9622E; --belly:#F6E3C5; --spy:#5A61A8; --shade:#14162B; color-scheme:dark }
 
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:1.0625rem;line-height:1.55}
@@ -89,16 +92,53 @@ a{color:var(--accent)}
 .review li{border-top:1px solid var(--line);padding-top:1rem;display:flex;flex-direction:column;gap:.5rem}
 .tag{font-family:var(--mono);font-size:.75rem;font-weight:500}
 .tag.ok{color:var(--good)} .tag.no{color:var(--bad)}
+.sq{display:block;flex:none}
+.sq .fur{fill:var(--fur)} .sq .furdk{fill:var(--fur-dk)} .sq .belly{fill:var(--belly)} .sq .spy{fill:var(--spy)}
+.sq .band{fill:var(--sticker)} .sq .shade{fill:var(--shade)} .sq .line{fill:none;stroke:var(--shade);stroke-width:2.2;stroke-linecap:round}
+.sq .frown{display:none} .sq.sad .frown{display:inline} .sq.sad .smile{display:none}
+.sq .specs{transform-origin:74px 48px} .sq.sad .specs{transform:rotate(-9deg) translateY(3px)}
+.brand{display:flex;align-items:center;gap:.5rem}
+.agent{background:none;border:0;padding:0;cursor:pointer;border-radius:50%}
+.tip{font-family:var(--mono);font-size:.82rem;background:var(--surface);border:1.5px dashed var(--line);border-radius:10px;padding:.6rem .8rem;align-self:flex-start}
+.brief{display:flex;gap:1rem;align-items:flex-end}
+.bubble{background:var(--surface);border:1.5px solid var(--line);border-radius:14px 14px 14px 2px;padding:.7rem .9rem;min-width:0}
+.vrow{display:flex;gap:.75rem;align-items:center}
+.acorns{display:flex;flex-wrap:wrap;gap:4px}
+.acorn{display:block} .acorn .nut{fill:var(--fur)} .acorn .cap{fill:var(--fur-dk)} .acorn.empty{opacity:.22}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:20}
+@media (prefers-reduced-motion:no-preference){
+  .sq.hop{animation:hop .6s ease-out} @keyframes hop{0%{transform:translateY(0)}35%{transform:translateY(-10px) rotate(-4deg)}70%{transform:translateY(0)}85%{transform:translateY(-3px)}}
+  .sq.sad{animation:droop .4s ease-out} @keyframes droop{50%{transform:rotate(4deg)}}
+  .agent:hover .sq{transform:rotate(-8deg)}
+}
 @media (prefers-reduced-motion:no-preference){ .why{animation:rise .25s ease-out} @keyframes rise{from{transform:translateY(6px);opacity:.4}} }
 </style>
 
 <div class="wrap">
   <header>
-    <span class="brand">Patch Me If You Can</span>
+    <span class="brand"><button id="agent" class="agent" type="button" aria-label="Agent Acorn, secret squirrel. Press for a classified tip."></button>Patch Me If You Can</span>
     <span class="sticker" id="sticker">Mandatory fun</span>
   </header>
+  <p id="tip" class="tip" aria-live="polite" hidden></p>
   <main id="app" class="stack-lg"></main>
 </div>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<template id="sq-t"><svg class="sq" viewBox="0 0 120 120" aria-hidden="true">
+  <path class="fur" d="M34 104C2 96-2 44 28 30c20-9 36 8 26 24-8 12-12 30-2 50z"/>
+  <path class="furdk" d="M30 96C12 86 10 54 28 42c-8 16-6 38 6 52z"/>
+  <ellipse class="fur" cx="62" cy="108" rx="10" ry="5"/><ellipse class="fur" cx="84" cy="108" rx="10" ry="5"/>
+  <ellipse class="fur" cx="72" cy="88" rx="23" ry="24"/><ellipse class="belly" cx="73" cy="92" rx="13" ry="16"/>
+  <circle class="fur" cx="55" cy="33" r="6"/><circle class="fur" cx="93" cy="33" r="6"/>
+  <circle class="fur" cx="74" cy="50" r="22"/><ellipse class="belly" cx="74" cy="59" rx="14" ry="9"/>
+  <path class="spy" d="M56 31q2-20 18-20t18 20z"/><ellipse class="spy" cx="74" cy="31" rx="28" ry="5"/><rect class="band" x="57" y="23" width="34" height="4"/>
+  <g class="specs"><rect class="shade" x="57" y="43" width="14" height="9" rx="3"/><rect class="shade" x="77" y="43" width="14" height="9" rx="3"/><path class="line" d="M71 46h6"/></g>
+  <ellipse class="shade" cx="74" cy="57" rx="3" ry="2.2"/>
+  <path class="line smile" d="M68 62q6 6 12 0"/><path class="line frown" d="M68 66q6-5 12 0"/>
+  <ellipse class="fur" cx="62" cy="84" rx="6" ry="4"/><ellipse class="fur" cx="84" cy="84" rx="6" ry="4"/>
+  <ellipse class="furdk" cx="73" cy="86" rx="6" ry="7"/><path class="spy" d="M65 82q8-9 16 0z"/>
+</svg></template>
+<template id="ac-t"><svg class="acorn" viewBox="0 0 20 24" width="20" height="24" aria-hidden="true"><ellipse class="nut" cx="10" cy="15" rx="7" ry="8"/><path class="cap" d="M2 11q8-11 16 0z"/><rect class="cap" x="9" y="1" width="2" height="4"/></svg></template>
 
 <script>
 /* ---------- Sources ---------- */
@@ -532,6 +572,37 @@ let run = [], idx = 0, results = [], answered = false;
 
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const pick = a => a[Math.floor(Math.random() * a.length)];
+function squirrel(size, mood){ const el = document.getElementById('sq-t').content.firstElementChild.cloneNode(true); el.setAttribute('width', size); el.setAttribute('height', size); if (mood) el.classList.add(mood); return el; }
+function acorn(full){ const el = document.getElementById('ac-t').content.firstElementChild.cloneNode(true); if (!full) el.classList.add('empty'); return el; }
+function getStash(){ try { return Number(localStorage.getItem('pmiyc-stash')) || 0; } catch (e) { return 0; } }
+function addStash(n){ try { localStorage.setItem('pmiyc-stash', String(getStash() + n)); } catch (e) {} }
+const TIPS = ['Classified: Agent Acorn buries nuts in three separate locations. That is defence in depth.','Classified: the stash password used to be "acorn". It has been rotated.','Classified: never accept an unsigned nut from a stranger.','Classified: Agent Acorn trusts no tree. Every branch is verified.','Classified: this message will not self-destruct. The retention policy says 90 days.','Classified: the goose has clearance. You do not.','Classified: the sunglasses are for shoulder surfers.'];
+let tipAt = 0;
+document.getElementById('agent').append(squirrel(40));
+document.getElementById('agent').onclick = e => { const t = document.getElementById('tip'); t.textContent = TIPS[tipAt++ % TIPS.length]; t.hidden = false; const r = e.currentTarget.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2, 8); };
+
+/* Acorn confetti. Skipped entirely for viewers who prefer reduced motion. */
+const fx = document.getElementById('fx'), ctx = fx.getContext('2d'); let parts = [], raf = 0;
+function burst(x, y, n){
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const cs = getComputedStyle(document.documentElement), cols = ['--sticker', '--accent', '--good'].map(v => cs.getPropertyValue(v).trim());
+  for (let i = 0; i < n; i++) { const a = -Math.PI / 2 + (Math.random() - .5) * 2.4, v = 5 + Math.random() * 8;
+    parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, rot: Math.random() * 6, vr: (Math.random() - .5) * .4, acorn: i % 2 === 0, c: pick(cols), s: .8 + Math.random() * .8 }); }
+  if (!raf) raf = requestAnimationFrame(tick);
+}
+function tick(){
+  const d = window.devicePixelRatio || 1, w = innerWidth, hgt = innerHeight;
+  if (fx.width !== w * d || fx.height !== hgt * d) { fx.width = w * d; fx.height = hgt * d; }
+  ctx.setTransform(d, 0, 0, d, 0, 0); ctx.clearRect(0, 0, w, hgt);
+  parts = parts.filter(p => p.y < hgt + 40);
+  for (const p of parts) { p.vy += .35; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+    ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.scale(p.s, p.s);
+    if (p.acorn) { ctx.fillStyle = '#C07A3A'; ctx.beginPath(); ctx.ellipse(0, 3, 6, 8, 0, 0, 7); ctx.fill(); ctx.fillStyle = '#7A4A22'; ctx.beginPath(); ctx.arc(0, -1, 7.5, Math.PI, 0); ctx.fill(); ctx.fillRect(-1, -12, 2, 4); }
+    else { ctx.fillStyle = p.c; ctx.fillRect(-4, -2.5, 8, 5); }
+    ctx.restore(); }
+  raf = parts.length ? requestAnimationFrame(tick) : 0;
+}
+
 function loadSeen(){ try { return new Set(JSON.parse(localStorage.getItem(SEEN_KEY) || '[]')); } catch (e) { return new Set(); } }
 function saveSeen(s){ try { localStorage.setItem(SEEN_KEY, JSON.stringify([...s])); } catch (e) {} }
 
@@ -546,9 +617,11 @@ function intro(){
   app.replaceChildren();
   const top = h('div', 'stack');
   top.append(h('h1', null, 'Security training that admits it is a quiz.'));
+  const brief = h('div', 'brief'); brief.append(squirrel(96), h('p', 'bubble', 'Agent Acorn, secret squirrel, reporting for mandatory fun. Every right answer earns an acorn for the stash.'));
+  top.append(brief);
   top.append(h('p', null, 'Fifteen questions, drawn at random from the bank. The wrong answers are jokes. The right answers and the reasoning behind them are not: every explainer follows OWASP, NIST or the relevant standard, and links to it.'));
   const facts = h('ul', 'facts');
-  [[BANK.length, 'questions in the bank'], [RUN, 'per run'], [cats.size, 'topics'], [Math.min(seen.size, BANK.length), 'you have seen']].forEach(([n, l]) => { const li = h('li'); li.append(h('b', null, String(n)), h('span', 'muted', l)); facts.append(li); });
+  [[BANK.length, 'questions in the bank'], [RUN, 'per run'], [cats.size, 'topics'], [Math.min(seen.size, BANK.length), 'you have seen'], [getStash(), 'acorns stashed']].forEach(([n, l]) => { const li = h('li'); li.append(h('b', null, String(n)), h('span', 'muted', l)); facts.append(li); });
   const go = h('button', 'btn', 'Start a run'); go.id = 'start'; go.onclick = start;
   app.append(top, facts, go, h('p', 'muted', 'Keyboard: press A to D (or 1 to 4) to answer, Enter for the next question.'));
 }
@@ -597,7 +670,10 @@ function answer(q, text, btn, opts){
   app.firstChild.replaceChild(progress(), app.firstChild.firstChild);
   sticker.textContent = results.filter(r => r.ok).length + ' right so far';
   const why = h('div', 'why stack'); why.setAttribute('aria-live', 'polite');
-  why.append(h('p', 'verdict ' + (ok ? 'ok' : 'no'), pick(ok ? CHEERS : JEERS)), h('span', 'label', 'The logic'), h('p', null, q.why), refLink(q.ref));
+  let streak = 0; for (let i = results.length - 1; i >= 0 && results[i].ok; i--) streak++;
+  const vrow = h('div', 'vrow'); vrow.append(squirrel(60, ok ? 'hop' : 'sad'), h('p', 'verdict ' + (ok ? 'ok' : 'no'), ok && streak >= 3 ? streak + ' in a row. Agent Acorn tips the hat.' : pick(ok ? CHEERS : JEERS)));
+  if (ok) { addStash(1); const r = btn.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2, streak >= 3 ? 36 : 22); }
+  why.append(vrow, h('span', 'label', 'The logic'), h('p', null, q.why), refLink(q.ref));
   const next = h('button', 'btn', idx + 1 < RUN ? 'Next question' : 'See my score'); next.id = 'next';
   next.onclick = () => { idx++; idx < RUN ? show() : finish(); };
   why.append(next); app.append(why); next.focus({ preventScroll: true });
@@ -610,7 +686,10 @@ function finish(){
   app.replaceChildren();
   const top = h('div', 'stack');
   const s = h('div', 'score', String(score)); s.append(h('small', null, ' / ' + RUN));
-  top.append(h('span', 'label', 'Your rank'), h('h2', null, rank), s);
+  const ac = h('div', 'acorns'); ac.setAttribute('role', 'img'); ac.setAttribute('aria-label', score + ' of ' + RUN + ' acorns collected'); results.forEach(r => ac.append(acorn(r.ok)));
+  const sqrow = h('div', 'brief'); sqrow.append(squirrel(96, score < 5 ? 'sad' : 'hop'), h('p', 'bubble', score === RUN ? 'A perfect run. You are cleared for the top branch.' : score >= 12 ? 'Outstanding fieldwork. The stash is in safe paws.' : score >= 9 ? 'Solid work, agent. A few nuts got away.' : score >= 5 ? 'The mission continues. Review the file below.' : 'We do not speak of this run. Read the file below and go again.'));
+  top.append(h('span', 'label', 'Your rank'), h('h2', null, rank), s, ac, sqrow);
+  if (score >= 9) { burst(innerWidth / 2, innerHeight * .45, score === RUN ? 140 : 70); }
   const again = h('button', 'btn', 'Go again with 15 new questions'); again.id = 'again'; again.onclick = start;
   top.append(again);
   const list = h('ul', 'review');
