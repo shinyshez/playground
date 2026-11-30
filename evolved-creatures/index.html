@@ -1,0 +1,931 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Evolved Creatures</title>
+<style>
+  :root {
+    --bg: #0e1116; --panel: rgba(18, 22, 30, 0.86); --line: rgba(255,255,255,0.10);
+    --text: #e8ecf2; --muted: #8b95a5; --accent: #7cc4ff; --accent2: #ffb86b; --good: #7ee0a1;
+  }
+  :root[data-theme="light"] { --bg:#eef1f5; --panel: rgba(255,255,255,0.9); --line: rgba(0,0,0,0.1); --text:#141820; --muted:#5d6675; --accent:#1f6fd1; --accent2:#c86a10; --good:#1d8a4a; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
+    font: 14px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; overflow: hidden; }
+  #view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  #panel { position: fixed; top: 16px; left: 16px; width: 320px; max-height: calc(100% - 32px); overflow-y: auto;
+    background: var(--panel); backdrop-filter: blur(8px); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+  h1 { font-size: 17px; margin: 0 0 2px; letter-spacing: 0.2px; }
+  .sub { color: var(--muted); font-size: 12px; margin-bottom: 12px; }
+  .row { display: flex; gap: 8px; align-items: center; margin: 8px 0; flex-wrap: wrap; }
+  label { color: var(--muted); font-size: 12px; }
+  select, button, input[type=range] { font: inherit; }
+  select, button { background: rgba(127,127,127,0.12); color: var(--text); border: 1px solid var(--line);
+    border-radius: 8px; padding: 6px 10px; cursor: pointer; }
+  button.primary { background: var(--accent); color: #06121f; border-color: transparent; font-weight: 600; }
+  button:disabled { opacity: 0.5; cursor: default; }
+  .seg { display: flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .seg button { border: 0; border-radius: 0; padding: 6px 10px; background: transparent; }
+  .seg button.on { background: rgba(124,196,255,0.22); color: var(--accent); }
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; margin: 10px 0; }
+  .stat b { display: block; font-size: 16px; font-variant-numeric: tabular-nums; }
+  .stat span { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; }
+  canvas#chart { width: 100%; height: 110px; display: block; border: 1px solid var(--line); border-radius: 8px; }
+  .legend { font-size: 11px; color: var(--muted); display: flex; gap: 12px; margin-top: 4px; }
+  .legend i { display: inline-block; width: 10px; height: 3px; vertical-align: middle; margin-right: 4px; }
+  h2 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--muted); margin: 14px 0 6px; }
+  #hof { list-style: none; margin: 0; padding: 0; max-height: 160px; overflow-y: auto; }
+  #hof li { display: flex; justify-content: space-between; padding: 4px 8px; border-radius: 6px; cursor: pointer; font-variant-numeric: tabular-nums; }
+  #hof li:hover { background: rgba(127,127,127,0.12); }
+  #hof li.on { background: rgba(124,196,255,0.18); color: var(--accent); }
+  #hof li small { color: var(--muted); }
+  details { margin-top: 12px; color: var(--muted); font-size: 12px; }
+  details summary { cursor: pointer; color: var(--text); }
+  details p { margin: 6px 0; }
+  #hud { position: fixed; right: 16px; top: 16px; text-align: right; pointer-events: none;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.5); color: #fff; }
+  #hud .big { font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  #hud .small { font-size: 12px; opacity: 0.85; }
+  #toggle { display: none; }
+  #status { font-size: 12px; color: var(--muted); min-height: 1.4em; }
+  @media (max-width: 700px) {
+    #panel { top: auto; bottom: 0; left: 0; right: 0; width: auto; max-height: 46%; border-radius: 12px 12px 0 0; padding: 10px 16px; }
+    #panel.collapsed { max-height: 52px; overflow: hidden; }
+    #toggle { display: inline-block; position: absolute; right: 12px; top: 8px; }
+    #hud { top: 12px; right: 16px; }
+    #hud .big { font-size: 22px; }
+  }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<canvas id="view"></canvas>
+
+<div id="hud">
+  <div class="small" id="hudLabel">Loading physics…</div>
+  <div class="big" id="hudValue">–</div>
+  <div class="small" id="hudTime"></div>
+</div>
+
+<div id="panel">
+  <button id="toggle" aria-label="Toggle panel">▾</button>
+  <h1>Evolved Virtual Creatures</h1>
+  <div class="sub">After Karl Sims (1994): bodies and brains evolved together</div>
+
+  <div class="row">
+    <div class="seg" id="modeSeg">
+      <button data-mode="walk" class="on">Walk</button>
+      <button data-mode="swim">Swim</button>
+      <button data-mode="jump">Jump</button>
+    </div>
+  </div>
+  <div class="row">
+    <button class="primary" id="runBtn" disabled>Start evolving</button>
+    <button id="resetBtn">Reset</button>
+  </div>
+  <div class="row">
+    <label for="popSize">Population <b id="popVal">60</b></label>
+    <input type="range" id="popSize" min="20" max="200" step="10" value="60" style="flex:1">
+  </div>
+  <div class="row">
+    <label>Replay speed</label>
+    <div class="seg" id="speedSeg">
+      <button data-speed="0.5">½×</button>
+      <button data-speed="1" class="on">1×</button>
+      <button data-speed="2">2×</button>
+      <button data-speed="4">4×</button>
+    </div>
+  </div>
+  <div id="status"></div>
+
+  <div class="stats">
+    <div class="stat"><span>Generation</span><b id="sGen">0</b></div>
+    <div class="stat"><span>Best ever</span><b id="sBest">–</b></div>
+    <div class="stat"><span>Gen best / mean</span><b id="sGenBest">–</b></div>
+    <div class="stat"><span>Creatures / sec</span><b id="sRate">–</b></div>
+  </div>
+  <canvas id="chart"></canvas>
+  <div class="legend"><span><i style="background:var(--accent2)"></i>best</span><span><i style="background:var(--accent)"></i>mean</span></div>
+
+  <h2>Champions</h2>
+  <ul id="hof"><li><small>None yet. Press start.</small></li></ul>
+  <div class="row"><button id="followBtn" disabled>Follow latest champion</button></div>
+
+  <details>
+    <summary>How it works</summary>
+    <p><b>Genotype:</b> each creature is a directed graph. Every node describes a box-shaped body part, its hinge joint and a small neural circuit. Connections say where a child part attaches. They can loop back on themselves (recursion, so you get segments and chains) and can be reflected, which gives symmetric pairs of limbs.</p>
+    <p><b>Brain:</b> each part has neurons (sum, product, sigmoid, sine, oscillator, smoothing, threshold…). They read the joint angle, ground contact, the parent part's neurons and a global set of oscillators, and they drive that part's joint motor. Mirrored parts get mirrored control.</p>
+    <p><b>Evolution:</b> the top 20% survive. The rest of the population is refilled by mutating survivors and by grafting the subgraph of one parent onto another. Fitness is distance travelled (walk, swim) or the highest point the whole creature reaches off the ground (jump). Joint strength scales with the cross-section of the part.</p>
+    <p>Each creature is simulated in a Web Worker for 10 seconds with cannon-es. The champion is replayed here with the same deterministic simulation. Parts with the same colour come from the same gene.</p>
+  </details>
+</div>
+
+<!-- Shared simulation + genetics module. Loaded as a blob module in the page and in each worker. -->
+<script type="text/plain" id="shared-src">
+import * as CANNON from 'https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cannon-es.js';
+
+export const DT = 1 / 60;
+export const MAX_PARTS = 14;
+const MAX_NODES = 8, MAX_CONNS = 12, MAX_NEURONS = 3, MAX_BRAIN = 4, MAX_INPUTS = 4;
+const MAX_SPEED = 6, TORQUE_K = 40, GAP = 0.01, MIN_D = 0.1, MAX_D = 1.0;
+
+export const MODES = {
+  walk: { label: 'Walking', unit: 'm', duration: 10, settle: 1.0, gravity: -9.82, ground: true, drag: 0 },
+  swim: { label: 'Swimming', unit: 'm', duration: 10, settle: 0.5, gravity: 0, ground: false, drag: 3 },
+  jump: { label: 'Jumping', unit: 'm', duration: 6, settle: 1.0, gravity: -9.82, ground: true, drag: 0 },
+};
+
+export const FNS = ['sum', 'prod', 'tanh', 'sin', 'osc', 'abs', 'smooth', 'step'];
+const clamp = (x, a, b) => x < a ? a : x > b ? b : x;
+
+// ---------- Development: genotype graph -> list of parts ----------
+export function develop(g) {
+  const parts = [];
+  const path = new Array(g.nodes.length).fill(0);
+  const byFrom = g.nodes.map(() => []);
+  for (const c of g.conns) if (byFrom[c.from]) byFrom[c.from].push(c);
+
+  function grow(ni, scale, center, parent, pivot, attachAxis, mirror) {
+    if (parts.length >= MAX_PARTS) return;
+    const node = g.nodes[ni];
+    const dims = node.dims.map(d => clamp(d * scale, MIN_D, MAX_D));
+    const idx = parts.length;
+    parts.push({ node: ni, dims, center, parent, pivot, attachAxis, mirror, axis: node.axis });
+    path[ni]++;
+    const atLimit = path[ni] >= node.recur;
+    for (const c of byFrom[ni]) {
+      if (c.terminal && !atLimit) continue;
+      if (path[c.to] >= g.nodes[c.to].recur) continue;
+      const a = c.face >> 1, s = (c.face & 1) ? -1 : 1, b = (a + 1) % 3, d2 = (a + 2) % 3;
+      const cs = scale * c.scale;
+      const cd = g.nodes[c.to].dims.map(x => clamp(x * cs, MIN_D, MAX_D));
+      const p = [0, 0, 0];
+      p[a] = s * dims[a] / 2; p[b] = c.u * dims[b] / 2; p[d2] = c.v * dims[d2] / 2;
+      const off = p.slice(); off[a] += s * (cd[a] / 2 + GAP);
+      const piv = p.slice(); piv[a] += s * GAP / 2;
+      const variants = [mirror];
+      if (c.reflect && !(a !== 2 && Math.abs(p[2]) < 0.02)) variants.push(!mirror);
+      for (const m of variants) {
+        const o = off.slice(), q = piv.slice();
+        if (m) { o[2] = -o[2]; q[2] = -q[2]; }
+        grow(c.to, cs,
+          [center[0] + o[0], center[1] + o[1], center[2] + o[2]], idx,
+          [center[0] + q[0], center[1] + q[1], center[2] + q[2]], a, m);
+      }
+    }
+    path[ni]--;
+  }
+  grow(0, 1, [0, 0, 0], -1, null, 1, false);
+  return parts;
+}
+
+// ---------- Neural evaluation ----------
+function fire(n, sum, prod, prev, t) {
+  let v;
+  switch (n.fn) {
+    case 'sum': v = sum; break;
+    case 'prod': v = prod; break;
+    case 'tanh': v = Math.tanh(sum); break;
+    case 'sin': v = Math.sin(sum); break;
+    case 'osc': v = Math.sin(6.2831853 * n.f * t + n.ph + sum); break;
+    case 'abs': v = Math.abs(sum); break;
+    case 'smooth': v = prev + (sum - prev) * n.r; break;
+    case 'step': v = sum > 0 ? 1 : -1; break;
+    default: v = 0;
+  }
+  return v !== v ? 0 : clamp(v, -3, 3);
+}
+const pickArr = (arr, i) => arr.length ? arr[i % arr.length] : 0;
+
+// ---------- Simulation ----------
+export class Sim {
+  constructor(g, modeKey) {
+    const mode = this.mode = MODES[modeKey];
+    this.modeKey = modeKey; this.g = g; this.t = 0; this.dead = false;
+    const w = this.world = new CANNON.World();
+    w.gravity.set(0, mode.gravity, 0);
+    w.broadphase = new CANNON.NaiveBroadphase();
+    w.solver.iterations = 12;
+    w.defaultContactMaterial.friction = 1.0;
+    w.defaultContactMaterial.restitution = 0;
+    if (mode.ground) {
+      const gb = new CANNON.Body({ mass: 0, shape: new CANNON.Plane(), collisionFilterGroup: 1, collisionFilterMask: 2 });
+      gb.quaternion.setFromEuler(-Math.PI / 2, 0, 0);
+      w.addBody(gb);
+    }
+    const parts = this.parts = develop(g);
+    // Rest the creature on the ground (or centre it in the water).
+    let minY = Infinity;
+    for (const p of parts) minY = Math.min(minY, p.center[1] - p.dims[1] / 2);
+    const lift = mode.ground ? -minY + 0.02 : -minY + 1;
+    for (const p of parts) { p.center[1] += lift; if (p.pivot) p.pivot[1] += lift; }
+
+    this.bodies = parts.map((p, i) => {
+      const vol = p.dims[0] * p.dims[1] * p.dims[2];
+      const b = new CANNON.Body({
+        mass: Math.max(vol, 0.003),
+        shape: new CANNON.Box(new CANNON.Vec3(p.dims[0] / 2, p.dims[1] / 2, p.dims[2] / 2)),
+        position: new CANNON.Vec3(p.center[0], p.center[1], p.center[2]),
+        collisionFilterGroup: 2, collisionFilterMask: 1,
+        linearDamping: 0.01, angularDamping: mode.drag ? 0.3 : 0.01,
+      });
+      b.allowSleep = false;
+      b.__idx = i;
+      w.addBody(b);
+      return b;
+    });
+    this.joints = parts.map((p, i) => {
+      if (p.parent < 0) return null;
+      const pp = parts[p.parent], pa = this.bodies[p.parent], ch = this.bodies[i];
+      const ax = [0, 0, 0]; ax[p.axis] = 1;
+      const h = new CANNON.HingeConstraint(pa, ch, {
+        pivotA: new CANNON.Vec3(p.pivot[0] - pp.center[0], p.pivot[1] - pp.center[1], p.pivot[2] - pp.center[2]),
+        axisA: new CANNON.Vec3(ax[0], ax[1], ax[2]),
+        pivotB: new CANNON.Vec3(p.pivot[0] - p.center[0], p.pivot[1] - p.center[1], p.pivot[2] - p.center[2]),
+        axisB: new CANNON.Vec3(ax[0], ax[1], ax[2]),
+        collideConnected: false,
+      });
+      const node = g.nodes[p.node];
+      const a = p.attachAxis;
+      const area = p.dims[(a + 1) % 3] * p.dims[(a + 2) % 3];
+      h.enableMotor();
+      h.setMotorMaxForce(node.strength * TORQUE_K * area);
+      h.setMotorSpeed(0);
+      w.addConstraint(h);
+      return { h, axis: p.axis, sign: (p.mirror && p.axis !== 2) ? -1 : 1, limit: node.limit };
+    });
+    this.nv = parts.map(p => new Float64Array(g.nodes[p.node].neurons.length));
+    this.nvN = parts.map(p => new Float64Array(g.nodes[p.node].neurons.length));
+    this.gv = new Float64Array(g.brain.length);
+    this.gvN = new Float64Array(g.brain.length);
+    this.sens = parts.map(() => [0, -1]);
+    this.contact = new Uint8Array(parts.length);
+    this.started = false; this.start = null; this.best = 0; this.lastFit = 0;
+    this._q = new CANNON.Quaternion(); this._v = new CANNON.Vec3(); this._f = new CANNON.Vec3();
+  }
+
+  jointAngle(i) {
+    const j = this.joints[i];
+    const qa = this.bodies[this.parts[i].parent].quaternion, qb = this.bodies[i].quaternion;
+    // q_rel = conj(qa) * qb
+    const ax = -qa.x, ay = -qa.y, az = -qa.z, aw = qa.w;
+    const rx = aw * qb.x + ax * qb.w + ay * qb.z - az * qb.y;
+    const ry = aw * qb.y - ax * qb.z + ay * qb.w + az * qb.x;
+    const rz = aw * qb.z + ax * qb.y - ay * qb.x + az * qb.w;
+    const rw = aw * qb.w - ax * qb.x - ay * qb.y - az * qb.z;
+    const comp = j.axis === 0 ? rx : j.axis === 1 ? ry : rz;
+    let ang = 2 * Math.atan2(comp, rw);
+    if (ang > Math.PI) ang -= 2 * Math.PI; else if (ang < -Math.PI) ang += 2 * Math.PI;
+    return ang;
+  }
+
+  src(inp, i) {
+    switch (inp.s) {
+      case 'S': return i < 0 ? 0 : this.sens[i][inp.i % 2];
+      case 'L': return i < 0 ? pickArr(this.gv, inp.i) : pickArr(this.nv[i], inp.i);
+      case 'P': { const p = i < 0 ? -1 : this.parts[i].parent; return p < 0 ? pickArr(this.gv, inp.i) : pickArr(this.nv[p], inp.i); }
+      case 'G': return pickArr(this.gv, inp.i);
+      default: return 1;
+    }
+  }
+
+  evalNeuron(n, i, prev) {
+    let sum = 0, prod = 1;
+    for (const inp of n.ins) { const v = inp.w * this.src(inp, i); sum += v; prod *= v; }
+    return fire(n, sum, prod, prev, this.t);
+  }
+
+  step() {
+    const g = this.g, parts = this.parts, mode = this.mode;
+    // Sensors
+    for (let i = 0; i < parts.length; i++) {
+      const j = this.joints[i];
+      this.sens[i][0] = j ? (this.jointAngle(i) * j.sign) / j.limit : 0;
+      this.sens[i][1] = this.contact[i] ? 1 : -1;
+    }
+    // Brain (synchronous update)
+    for (let k = 0; k < g.brain.length; k++) this.gvN[k] = this.evalNeuron(g.brain[k], -1, this.gv[k]);
+    for (let i = 0; i < parts.length; i++) {
+      const ns = g.nodes[parts[i].node].neurons, cur = this.nv[i], nxt = this.nvN[i];
+      for (let k = 0; k < ns.length; k++) nxt[k] = this.evalNeuron(ns[k], i, cur[k]);
+    }
+    [this.gv, this.gvN] = [this.gvN, this.gv];
+    [this.nv, this.nvN] = [this.nvN, this.nv];
+    // Effectors -> joint motors
+    const active = this.t >= mode.settle * 0.5;
+    for (let i = 0; i < parts.length; i++) {
+      const j = this.joints[i]; if (!j) continue;
+      const eff = g.nodes[parts[i].node].eff;
+      let s = eff.b;
+      for (const inp of eff.ins) s += inp.w * this.src(inp, i);
+      let v = active ? Math.tanh(s) * MAX_SPEED * j.sign : 0;
+      const ang = this.jointAngle(i);
+      v = Math.min(v, (j.limit - ang) * 8);
+      v = Math.max(v, (-j.limit - ang) * 8);
+      j.h.setMotorSpeed(-v); // cannon's motor sign is opposite to our angle convention
+    }
+    // Fluid drag (swimming)
+    if (mode.drag) {
+      const q = this._q, lv = this._v, f = this._f;
+      for (let i = 0; i < this.bodies.length; i++) {
+        const b = this.bodies[i], d = parts[i].dims;
+        b.quaternion.conjugate(q);
+        q.vmult(b.velocity, lv);
+        f.set(-mode.drag * d[1] * d[2] * lv.x * Math.abs(lv.x),
+              -mode.drag * d[0] * d[2] * lv.y * Math.abs(lv.y),
+              -mode.drag * d[0] * d[1] * lv.z * Math.abs(lv.z));
+        b.quaternion.vmult(f, lv);
+        b.applyForce(lv);
+      }
+    }
+    this.world.step(DT);
+    this.t += DT;
+    // Contacts
+    this.contact.fill(0);
+    for (const c of this.world.contacts) {
+      if (c.bi.__idx !== undefined) this.contact[c.bi.__idx] = 1;
+      if (c.bj.__idx !== undefined) this.contact[c.bj.__idx] = 1;
+    }
+    // Blow-up check
+    for (const b of this.bodies) {
+      const v2 = b.velocity.lengthSquared(), w2 = b.angularVelocity.lengthSquared();
+      if (!(v2 < 1600) || !(w2 < 10000)) { this.dead = true; break; }
+    }
+    // Fitness bookkeeping
+    if (!this.started && this.t >= mode.settle) { this.started = true; this.start = this.com(); }
+    if (this.started && this.modeKey === 'jump') this.best = Math.max(this.best, this.lowest());
+  }
+
+  com() {
+    let m = 0, x = 0, y = 0, z = 0;
+    for (const b of this.bodies) { m += b.mass; x += b.position.x * b.mass; y += b.position.y * b.mass; z += b.position.z * b.mass; }
+    return [x / m, y / m, z / m];
+  }
+
+  lowest() {
+    let low = Infinity;
+    for (let i = 0; i < this.bodies.length; i++) {
+      const b = this.bodies[i], q = b.quaternion, d = this.parts[i].dims;
+      // y-row of rotation matrix
+      const r0 = 2 * (q.x * q.y + q.w * q.z), r1 = 1 - 2 * (q.x * q.x + q.z * q.z), r2 = 2 * (q.y * q.z - q.w * q.x);
+      const ext = Math.abs(r0) * d[0] / 2 + Math.abs(r1) * d[1] / 2 + Math.abs(r2) * d[2] / 2;
+      low = Math.min(low, b.position.y - ext);
+    }
+    return low;
+  }
+
+  fitness() {
+    if (this.dead || !this.started) return 0;
+    if (this.modeKey === 'jump') return this.best;
+    const c = this.com(), s = this.start;
+    const dx = c[0] - s[0], dz = c[2] - s[2], dy = this.modeKey === 'swim' ? c[1] - s[1] : 0;
+    return Math.sqrt(dx * dx + dy * dy + dz * dz);
+  }
+}
+
+export function evaluate(g, modeKey) {
+  try {
+    const sim = new Sim(g, modeKey);
+    if (sim.parts.length < 2) return 0;
+    const n = Math.round(sim.mode.duration / DT);
+    for (let k = 0; k < n && !sim.dead; k++) sim.step();
+    const f = sim.fitness();
+    return Number.isFinite(f) ? f : 0;
+  } catch (e) { return 0; }
+}
+
+// ---------- Genetics ----------
+const R = Math.random;
+const rint = n => Math.floor(R() * n);
+const pick = a => a[rint(a.length)];
+const gauss = () => { let u = 0, v = 0; while (!u) u = R(); while (!v) v = R(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(6.2831853 * v); };
+const clone = o => JSON.parse(JSON.stringify(o));
+
+function randInput(brain) {
+  const r = R();
+  const s = brain ? (r < 0.75 ? 'G' : 'C') : (r < 0.25 ? 'S' : r < 0.45 ? 'L' : r < 0.6 ? 'P' : r < 0.92 ? 'G' : 'C');
+  return { s, i: rint(4), w: gauss() * 1.2 };
+}
+function randNeuron(brain) {
+  return { fn: brain && R() < 0.6 ? 'osc' : pick(FNS), ins: Array.from({ length: 1 + rint(3) }, () => randInput(brain)),
+    f: 0.3 + R() * 2.2, ph: R() * 6.2832, r: 0.05 + R() * 0.4 };
+}
+function randNode() {
+  return {
+    dims: [0, 0, 0].map(() => Math.exp(Math.log(0.15) + R() * Math.log(0.8 / 0.15))),
+    recur: 1 + rint(3), axis: rint(3), limit: 0.4 + R() * 1.0, strength: 0.5 + R() * 1.5,
+    neurons: Array.from({ length: rint(3) }, () => randNeuron(false)),
+    eff: { ins: Array.from({ length: 1 + rint(3) }, () => randInput(false)), b: gauss() * 0.3 },
+  };
+}
+function randConn(from, to) {
+  return { from, to, face: rint(6), u: R() * 2 - 1, v: R() * 2 - 1, scale: 0.6 + R() * 0.6,
+    reflect: R() < 0.35, terminal: R() < 0.15 };
+}
+
+export function randomGenome() {
+  const n = 1 + rint(4);
+  const nodes = Array.from({ length: n }, randNode);
+  nodes[0].recur = 1;
+  const conns = [];
+  for (let i = 1; i < n; i++) conns.push(randConn(rint(i), i));
+  if (n === 1 || R() < 0.6) conns.push(randConn(rint(n), rint(n)));
+  if (R() < 0.3) conns.push(randConn(rint(n), rint(n)));
+  const brain = Array.from({ length: 1 + rint(3) }, () => randNeuron(true));
+  brain[0].fn = 'osc';
+  const g = { nodes, conns, brain };
+  gc(g);
+  return g;
+}
+
+export function gc(g) {
+  const reach = new Set([0]), stack = [0];
+  while (stack.length) {
+    const n = stack.pop();
+    for (const c of g.conns) if (c.from === n && !reach.has(c.to) && c.to < g.nodes.length) { reach.add(c.to); stack.push(c.to); }
+  }
+  const map = new Map(), nodes = [];
+  g.nodes.forEach((n, i) => { if (reach.has(i) && nodes.length < MAX_NODES) { map.set(i, nodes.length); nodes.push(n); } });
+  g.conns = g.conns.filter(c => map.has(c.from) && map.has(c.to))
+    .map(c => ({ ...c, from: map.get(c.from), to: map.get(c.to) })).slice(0, MAX_CONNS);
+  g.nodes = nodes;
+  return g;
+}
+
+function allNeuronLists(g) {
+  const lists = [{ arr: g.brain, brain: true, max: MAX_BRAIN }];
+  for (const n of g.nodes) lists.push({ arr: n.neurons, brain: false, max: MAX_NEURONS });
+  return lists;
+}
+function allInputLists(g) {
+  const out = [];
+  for (const n of g.brain) out.push({ ins: n.ins, brain: true });
+  for (const nd of g.nodes) { for (const n of nd.neurons) out.push({ ins: n.ins, brain: false }); out.push({ ins: nd.eff.ins, brain: false }); }
+  return out;
+}
+
+const MUTATIONS = [
+  [3, g => { // node body/joint parameter
+    const n = pick(g.nodes), k = rint(5);
+    if (k === 0) { const a = rint(3); n.dims[a] = clamp(n.dims[a] * Math.exp(gauss() * 0.3), 0.08, 1.2); }
+    else if (k === 1) n.recur = clamp(n.recur + (R() < 0.5 ? -1 : 1), 1, 4);
+    else if (k === 2) n.axis = rint(3);
+    else if (k === 3) n.limit = clamp(n.limit + gauss() * 0.3, 0.2, 2.0);
+    else n.strength = clamp(n.strength * Math.exp(gauss() * 0.3), 0.2, 3);
+  }],
+  [5, g => { // weight
+    const L = allInputLists(g).filter(l => l.ins.length); if (!L.length) return;
+    const inp = pick(pick(L).ins); inp.w = clamp(inp.w + gauss() * 0.6, -4, 4);
+  }],
+  [2, g => { // re-route an input
+    const L = allInputLists(g).filter(l => l.ins.length); if (!L.length) return;
+    const l = pick(L), k = rint(l.ins.length); l.ins[k] = { ...randInput(l.brain), w: l.ins[k].w };
+  }],
+  [2, g => { // neuron function / parameters
+    const lists = allNeuronLists(g).filter(l => l.arr.length); if (!lists.length) return;
+    const n = pick(pick(lists).arr), k = rint(4);
+    if (k === 0) n.fn = pick(FNS);
+    else if (k === 1) n.f = clamp(n.f * Math.exp(gauss() * 0.3), 0.1, 4);
+    else if (k === 2) n.ph += gauss();
+    else n.r = clamp(n.r + gauss() * 0.1, 0.02, 0.8);
+  }],
+  [1, g => { const n = pick(g.nodes); n.eff.b = clamp(n.eff.b + gauss() * 0.4, -3, 3); }],
+  [1.5, g => { // add/remove input
+    const l = pick(allInputLists(g));
+    if (l.ins.length < MAX_INPUTS && (R() < 0.6 || l.ins.length <= 1)) l.ins.push(randInput(l.brain));
+    else if (l.ins.length > 1) l.ins.splice(rint(l.ins.length), 1);
+  }],
+  [1, g => { // add/remove neuron
+    const l = pick(allNeuronLists(g));
+    if (l.arr.length < l.max && (R() < 0.6 || l.arr.length <= (l.brain ? 1 : 0))) l.arr.push(randNeuron(l.brain));
+    else if (l.arr.length > (l.brain ? 1 : 0)) l.arr.splice(rint(l.arr.length), 1);
+  }],
+  [3, g => { // connection parameter
+    if (!g.conns.length) return;
+    const c = pick(g.conns), k = rint(6);
+    if (k === 0) c.face = rint(6);
+    else if (k === 1) { c.u = clamp(c.u + gauss() * 0.4, -1, 1); c.v = clamp(c.v + gauss() * 0.4, -1, 1); }
+    else if (k === 2) c.scale = clamp(c.scale * Math.exp(gauss() * 0.2), 0.4, 1.5);
+    else if (k === 3) c.reflect = !c.reflect;
+    else if (k === 4) c.terminal = !c.terminal;
+    else c.to = rint(g.nodes.length);
+  }],
+  [0.8, g => { // new node
+    if (g.nodes.length >= MAX_NODES) return;
+    g.nodes.push(randNode());
+    g.conns.push(randConn(rint(g.nodes.length - 1), g.nodes.length - 1));
+  }],
+  [0.6, g => { if (g.conns.length < MAX_CONNS) g.conns.push(randConn(rint(g.nodes.length), rint(g.nodes.length))); }],
+  [0.5, g => { if (g.conns.length) g.conns.splice(rint(g.conns.length), 1); }],
+];
+const MUT_TOTAL = MUTATIONS.reduce((s, m) => s + m[0], 0);
+
+export function mutate(src) {
+  const g = clone(src);
+  let n = 1; while (R() < 0.5 && n < 6) n++;
+  for (let k = 0; k < n; k++) {
+    let r = R() * MUT_TOTAL;
+    for (const [w, fn] of MUTATIONS) { if ((r -= w) <= 0) { fn(g); break; } }
+  }
+  g.nodes[0].recur = 1;
+  return gc(g);
+}
+
+export function graft(a, b) {
+  const g = clone(a), o = g.nodes.length;
+  const bb = clone(b);
+  g.nodes.push(...bb.nodes);
+  g.conns.push(...bb.conns.map(c => ({ ...c, from: c.from + o, to: c.to + o })));
+  const target = o + rint(bb.nodes.length);
+  if (g.conns.length && R() < 0.8) pick(g.conns.slice(0, a.conns.length).concat([])).to = target;
+  else g.conns.push(randConn(rint(o), target));
+  if (R() < 0.5) g.brain = clone(b.brain);
+  g.nodes[0].recur = 1;
+  return gc(g);
+}
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const $ = id => document.getElementById(id);
+const sharedSrc = $('shared-src').textContent;
+const sharedURL = URL.createObjectURL(new Blob([sharedSrc], { type: 'text/javascript' }));
+const S = await import(sharedURL);
+
+// ---------------- Worker pool ----------------
+class Pool {
+  constructor() { this.workers = []; this.mode = 'main'; }
+  async init() {
+    const n = Math.max(1, Math.min(8, (navigator.hardwareConcurrency || 4) - 1));
+    const code = `import { evaluate } from '${sharedURL}';
+      self.onmessage = e => { const d = e.data; if (d.ping) { postMessage({ pong: true }); return; }
+        postMessage({ id: d.id, fit: evaluate(d.genome, d.mode) }); };`;
+    try {
+      const url = URL.createObjectURL(new Blob([code], { type: 'text/javascript' }));
+      const ws = [];
+      for (let i = 0; i < n; i++) ws.push(new Worker(url, { type: 'module' }));
+      await Promise.all(ws.map(w => new Promise((res, rej) => {
+        const t = setTimeout(() => rej(new Error('timeout')), 15000);
+        w.onmessage = () => { clearTimeout(t); res(); };
+        w.onerror = ev => { clearTimeout(t); rej(ev); };
+        w.postMessage({ ping: true });
+      })));
+      this.workers = ws; this.mode = 'workers';
+    } catch (e) {
+      console.warn('Workers unavailable, evaluating on main thread', e);
+      this.workers.forEach(w => w.terminate()); this.workers = []; this.mode = 'main';
+    }
+    return this.mode;
+  }
+  evaluate(genomes, mode) {
+    const results = new Array(genomes.length);
+    if (this.mode === 'main') {
+      return (async () => {
+        for (let i = 0; i < genomes.length; i++) {
+          results[i] = S.evaluate(genomes[i], mode);
+          await new Promise(r => setTimeout(r, 0));
+        }
+        return results;
+      })();
+    }
+    return new Promise(resolve => {
+      let next = 0, done = 0;
+      const feed = w => {
+        if (next >= genomes.length) return;
+        const id = next++;
+        w.onmessage = e => { results[e.data.id] = e.data.fit; done++; if (done === genomes.length) resolve(results); else feed(w); };
+        w.postMessage({ id, genome: genomes[id], mode });
+      };
+      if (!genomes.length) resolve(results);
+      this.workers.forEach(feed);
+    });
+  }
+}
+
+// ---------------- Three.js scene ----------------
+const canvas = $('view');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(45, 1, 0.05, 500);
+camera.position.set(4, 3, 6);
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true;
+controls.target.set(0, 0.5, 0);
+
+const hemi = new THREE.HemisphereLight(0xdfeaff, 0x3a3226, 0.9);
+scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xffffff, 1.6);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8, near: 0.5, far: 40 });
+scene.add(sun, sun.target);
+
+function checkerTexture() {
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const x = c.getContext('2d');
+  x.fillStyle = '#cfd5dc'; x.fillRect(0, 0, 128, 128);
+  x.fillStyle = '#b9c1ca'; x.fillRect(0, 0, 64, 64); x.fillRect(64, 64, 64, 64);
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(200, 200);
+  t.anisotropy = 8; t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), new THREE.MeshStandardMaterial({ map: checkerTexture(), roughness: 0.95 }));
+ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true;
+scene.add(ground);
+
+// plankton for swimming reference
+const plankton = (() => {
+  const n = 4000, pos = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) { pos[i * 3] = (Math.random() - 0.5) * 60; pos[i * 3 + 1] = (Math.random() - 0.5) * 40 + 1; pos[i * 3 + 2] = (Math.random() - 0.5) * 60; }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  return new THREE.Points(g, new THREE.PointsMaterial({ color: 0x9fe3ff, size: 0.04, transparent: true, opacity: 0.6 }));
+})();
+scene.add(plankton);
+
+const startMarker = new THREE.Mesh(new THREE.RingGeometry(0.25, 0.32, 40), new THREE.MeshBasicMaterial({ color: 0xff9f43, side: THREE.DoubleSide }));
+startMarker.rotation.x = -Math.PI / 2;
+scene.add(startMarker);
+
+const TRAIL_MAX = 3000;
+const trailGeo = new THREE.BufferGeometry();
+trailGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(TRAIL_MAX * 3), 3));
+trailGeo.setDrawRange(0, 0);
+const trail = new THREE.Line(trailGeo, new THREE.LineBasicMaterial({ color: 0xff9f43 }));
+scene.add(trail);
+
+function applyModeLook(mode) {
+  const water = mode === 'swim';
+  ground.visible = !water; plankton.visible = water;
+  scene.background = new THREE.Color(water ? 0x0b2f4a : 0x9fb6cc);
+  scene.fog = water ? new THREE.FogExp2(0x0b2f4a, 0.07) : new THREE.Fog(0x9fb6cc, 25, 90);
+  hemi.intensity = water ? 0.7 : 0.9;
+}
+
+function resize() {
+  const w = innerWidth, h = innerHeight;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  // On phones the panel sits at the bottom, so frame the creature in the upper part of the screen.
+  if (w <= 700) camera.setViewOffset(w, h, 0, h * 0.2, w, h); else camera.clearViewOffset();
+  camera.updateProjectionMatrix();
+}
+addEventListener('resize', resize); resize();
+
+// ---------------- Replay of a creature ----------------
+let replay = null;
+const creatureGroup = new THREE.Group(); scene.add(creatureGroup);
+
+function partColor(nodeIdx, depth) {
+  const c = new THREE.Color().setHSL((0.58 + nodeIdx * 0.137) % 1, 0.62, 0.55 - Math.min(depth, 4) * 0.03);
+  return c;
+}
+
+function startReplay(entry) {
+  creatureGroup.clear();
+  const sim = new S.Sim(entry.genome, state.mode);
+  const depth = sim.parts.map(p => 0);
+  sim.parts.forEach((p, i) => { depth[i] = p.parent < 0 ? 0 : depth[p.parent] + 1; });
+  const meshes = sim.parts.map((p, i) => {
+    const geo = new THREE.BoxGeometry(p.dims[0], p.dims[1], p.dims[2]);
+    const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: partColor(p.node, depth[i]), roughness: 0.55, metalness: 0.05 }));
+    m.castShadow = true; m.receiveShadow = true;
+    m.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo), new THREE.LineBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.25 })));
+    creatureGroup.add(m);
+    return m;
+  });
+  const com = sim.com();
+  const prevTarget = controls.target.clone();
+  const delta = new THREE.Vector3(com[0], com[1], com[2]).sub(prevTarget);
+  controls.target.add(delta); camera.position.add(delta);
+  startMarker.position.set(com[0], 0.005, com[2]);
+  startMarker.visible = state.mode !== 'swim';
+  trailGeo.setDrawRange(0, 0);
+  replay = { sim, meshes, entry, acc: 0, hold: 0, trailN: 0 };
+  syncMeshes();
+  $('hudLabel').textContent = `${S.MODES[state.mode].label} champion · gen ${entry.gen} · ${sim.parts.length} parts`;
+  markHof();
+}
+
+function syncMeshes() {
+  const { sim, meshes } = replay;
+  sim.bodies.forEach((b, i) => { meshes[i].position.copy(b.position); meshes[i].quaternion.copy(b.quaternion); });
+}
+
+function updateReplay(dt) {
+  if (!replay) return;
+  const sim = replay.sim, mode = S.MODES[state.mode];
+  if (replay.hold > 0) {
+    replay.hold -= dt;
+    if (replay.hold <= 0) {
+      const next = state.follow && state.hof.length ? state.hof[state.hof.length - 1] : replay.entry;
+      startReplay(next);
+    }
+    return;
+  }
+  replay.acc += Math.min(dt, 0.1) * state.speed;
+  let steps = 0;
+  while (replay.acc >= S.DT && steps < 40) {
+    sim.step(); replay.acc -= S.DT; steps++;
+    if (sim.t >= mode.duration || sim.dead) { replay.hold = 1.6; break; }
+  }
+  syncMeshes();
+  const c = sim.com();
+  if (replay.trailN < TRAIL_MAX && steps) {
+    const arr = trailGeo.attributes.position.array, k = replay.trailN++;
+    arr[k * 3] = c[0]; arr[k * 3 + 1] = state.mode === 'swim' ? c[1] : 0.01; arr[k * 3 + 2] = c[2];
+    trailGeo.attributes.position.needsUpdate = true; trailGeo.setDrawRange(0, replay.trailN);
+  }
+  // camera follow
+  const target = new THREE.Vector3(c[0], state.mode === 'swim' ? c[1] : Math.max(0.4, c[1] * 0.7), c[2]);
+  const delta = target.sub(controls.target).multiplyScalar(Math.min(1, dt * 3));
+  controls.target.add(delta); camera.position.add(delta);
+  sun.position.set(controls.target.x + 5, controls.target.y + 10, controls.target.z + 4);
+  sun.target.position.copy(controls.target);
+
+  const f = sim.fitness();
+  $('hudValue').textContent = sim.started ? `${f.toFixed(2)} m` : 'settling…';
+  $('hudTime').textContent = `t = ${Math.min(sim.t, mode.duration).toFixed(1)} s / ${mode.duration} s` +
+    (replay.hold > 0 ? ' · replaying' : '') + ` · evolved score ${replay.entry.fit.toFixed(2)} m`;
+}
+
+// ---------------- Evolution ----------------
+const state = { mode: 'walk', pop: [], popSize: 60, gen: 0, running: false, epoch: 0, best: null,
+  hof: [], history: [], speed: 1, follow: true };
+
+function resetEvolution() {
+  state.epoch++;
+  state.running = false;
+  state.pop = Array.from({ length: state.popSize }, () => ({ g: S.randomGenome(), fit: null }));
+  state.gen = 0; state.best = null; state.hof = []; state.history = []; state.follow = true;
+  replay = null; creatureGroup.clear(); trailGeo.setDrawRange(0, 0);
+  applyModeLook(state.mode);
+  controls.target.set(0, 0.5, 0); camera.position.set(4, 3, 6);
+  $('hudLabel').textContent = `${S.MODES[state.mode].label}: press Start to evolve`;
+  $('hudValue').textContent = '–'; $('hudTime').textContent = '';
+  renderHof(); drawChart(); updateStats(); updateButtons();
+}
+
+function rankPick(sorted) {
+  // linear rank weighting over survivors
+  const n = sorted.length, total = n * (n + 1) / 2;
+  let r = Math.random() * total;
+  for (let i = 0; i < n; i++) { r -= n - i; if (r <= 0) return sorted[i]; }
+  return sorted[0];
+}
+
+async function evolveLoop() {
+  const epoch = state.epoch;
+  while (state.running && epoch === state.epoch) {
+    const todo = state.pop.filter(p => p.fit === null);
+    const t0 = performance.now();
+    $('status').textContent = `Simulating ${todo.length} creatures…`;
+    const fits = await pool.evaluate(todo.map(p => p.g), state.mode);
+    if (epoch !== state.epoch) return;
+    todo.forEach((p, i) => p.fit = fits[i]);
+    const dt = (performance.now() - t0) / 1000;
+    state.rate = todo.length / Math.max(dt, 1e-3);
+
+    const sorted = state.pop.slice().sort((a, b) => b.fit - a.fit);
+    const mean = sorted.reduce((s, p) => s + p.fit, 0) / sorted.length;
+    state.gen++;
+    state.history.push({ best: sorted[0].fit, mean });
+    if (!state.best || sorted[0].fit > state.best.fit + 1e-9) {
+      state.best = { g: sorted[0].g, fit: sorted[0].fit };
+      state.hof.push({ gen: state.gen, fit: sorted[0].fit, genome: sorted[0].g });
+      if (state.hof.length > 40) state.hof.shift();
+      renderHof();
+      if (!replay) startReplay(state.hof[state.hof.length - 1]);
+    }
+    updateStats(sorted[0].fit, mean); drawChart();
+
+    // Breed next generation
+    const nSurv = Math.max(2, Math.ceil(state.popSize * 0.2));
+    const surv = sorted.slice(0, nSurv);
+    const next = surv.map(p => ({ g: p.g, fit: p.fit }));
+    while (next.length < state.popSize) {
+      const r = Math.random();
+      let g;
+      if (r < 0.68) g = S.mutate(rankPick(surv).g);
+      else if (r < 0.95) g = S.mutate(S.graft(rankPick(surv).g, rankPick(surv).g));
+      else g = S.randomGenome();
+      next.push({ g, fit: null });
+    }
+    state.pop = next;
+    await new Promise(r => setTimeout(r, 0));
+  }
+  if (epoch === state.epoch) $('status').textContent = state.gen ? 'Paused.' : '';
+}
+
+// ---------------- UI ----------------
+function fmt(x) { return x == null ? '–' : `${x.toFixed(2)} m`; }
+function updateStats(genBest, mean) {
+  $('sGen').textContent = state.gen;
+  $('sBest').textContent = state.best ? fmt(state.best.fit) : '–';
+  $('sGenBest').textContent = genBest == null ? '–' : `${genBest.toFixed(2)} / ${mean.toFixed(2)}`;
+  $('sRate').textContent = state.rate ? state.rate.toFixed(0) : '–';
+}
+function updateButtons() {
+  $('runBtn').textContent = state.running ? 'Pause' : (state.gen ? 'Resume' : 'Start evolving');
+  $('followBtn').disabled = state.follow || !state.hof.length;
+}
+function renderHof() {
+  const ul = $('hof');
+  if (!state.hof.length) { ul.innerHTML = '<li><small>None yet. Press start.</small></li>'; return; }
+  ul.innerHTML = '';
+  state.hof.slice().reverse().forEach(e => {
+    const li = document.createElement('li');
+    const parts = S.develop(e.genome).length;
+    li.innerHTML = `<span>Gen ${e.gen} <small>· ${parts} parts</small></span><span>${e.fit.toFixed(2)} m</span>`;
+    li.onclick = () => { state.follow = (e === state.hof[state.hof.length - 1]); startReplay(e); updateButtons(); };
+    li._entry = e;
+    ul.appendChild(li);
+  });
+  markHof(); updateButtons();
+}
+function markHof() {
+  for (const li of $('hof').children) li.classList.toggle('on', !!replay && li._entry === replay.entry);
+}
+function drawChart() {
+  const c = $('chart'), dpr = Math.min(devicePixelRatio, 2);
+  const w = c.clientWidth, h = c.clientHeight;
+  c.width = w * dpr; c.height = h * dpr;
+  const x = c.getContext('2d'); x.scale(dpr, dpr); x.clearRect(0, 0, w, h);
+  const hist = state.history; if (hist.length < 1) return;
+  const maxY = Math.max(0.1, ...hist.map(p => p.best)) * 1.1;
+  const css = getComputedStyle(document.documentElement);
+  const line = (key, color) => {
+    x.strokeStyle = color; x.lineWidth = 1.8; x.beginPath();
+    hist.forEach((p, i) => {
+      const px = hist.length === 1 ? w / 2 : 6 + (i / (hist.length - 1)) * (w - 12);
+      const py = h - 6 - (p[key] / maxY) * (h - 18);
+      i ? x.lineTo(px, py) : x.moveTo(px, py);
+    });
+    x.stroke();
+  };
+  line('mean', css.getPropertyValue('--accent').trim());
+  line('best', css.getPropertyValue('--accent2').trim());
+  x.fillStyle = css.getPropertyValue('--muted').trim(); x.font = '10px system-ui';
+  x.fillText(`${(maxY / 1.1).toFixed(2)} m`, 6, 11);
+}
+
+$('runBtn').onclick = () => {
+  state.running = !state.running;
+  updateButtons();
+  if (state.running) evolveLoop();
+};
+$('resetBtn').onclick = resetEvolution;
+$('followBtn').onclick = () => { state.follow = true; if (state.hof.length) startReplay(state.hof[state.hof.length - 1]); updateButtons(); };
+$('popSize').oninput = e => { $('popVal').textContent = e.target.value; };
+$('popSize').onchange = e => {
+  state.popSize = +e.target.value;
+  if (!state.gen) resetEvolution();
+  else { // resize population in place
+    while (state.pop.length > state.popSize) state.pop.pop();
+    while (state.pop.length < state.popSize) state.pop.push({ g: S.randomGenome(), fit: null });
+  }
+};
+for (const b of $('modeSeg').children) b.onclick = () => {
+  if (b.dataset.mode === state.mode) return;
+  for (const o of $('modeSeg').children) o.classList.toggle('on', o === b);
+  state.mode = b.dataset.mode; resetEvolution();
+};
+for (const b of $('speedSeg').children) b.onclick = () => {
+  for (const o of $('speedSeg').children) o.classList.toggle('on', o === b);
+  state.speed = +b.dataset.speed;
+};
+$('toggle').onclick = () => { $('panel').classList.toggle('collapsed'); $('toggle').textContent = $('panel').classList.contains('collapsed') ? '▴' : '▾'; };
+
+// ---------------- Boot ----------------
+const pool = new Pool();
+resetEvolution();
+$('status').textContent = 'Starting simulation workers…';
+pool.init().then(mode => {
+  $('status').textContent = mode === 'workers' ? `Ready · ${pool.workers.length} worker threads` : 'Ready (single thread)';
+  $('runBtn').disabled = false;
+});
+
+let last = performance.now();
+renderer.setAnimationLoop(now => {
+  const dt = (now - last) / 1000; last = now;
+  updateReplay(dt);
+  controls.update();
+  renderer.render(scene, camera);
+});
+
+// Expose for testing/debugging
+window.__evo = { S, state, pool };
+</script>
+</body>
+</html>
