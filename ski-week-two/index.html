@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ski week two options</title>
+<meta name="claude:search" content="A comparison of eight Alpine ski areas for a second week after Chamonix, 30 January to 6 February 2027. Set how much snow, off-piste, journey and self-catering matter and the ranking reorders; then compare train times, snow depths, lift passes and places to stay. Blue and white alpine poster look with a chart of peaks by travel time. A ski trip planner or resort shortlist.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a1a30);--ink:light-dark(#10233f,#eaf2fb);--soft:light-dark(#4a5d78,#a9bdd6);--line:light-dark(#c9d6e6,#2b4364);--sky:light-dark(#1a5fc4,#0f3f8c);--red:light-dark(#d01f35,#ff6b7a);--tint:light-dark(#e6f0fc,#12294a);--bar:light-dark(#1a5fc4,#7db4ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Barlow,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+.band{padding:clamp(32px,4.5vw,64px) max(5vw,16px)}.in{max-width:1240px;margin:auto}
+h1,h2,h3{line-height:1.08;text-wrap:balance;margin:0}h1{font-size:clamp(36px,5.4vw,52px);font-weight:700}
+h2{font-size:clamp(28px,3.6vw,38px);font-weight:700;margin-bottom:12px}h3{font-size:26px;font-weight:700}
+p{margin:0 0 12px;max-width:68ch}a{color:var(--bar);text-underline-offset:3px}
+a:focus-visible,input:focus-visible,button:focus-visible,.scroll:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+.scroll{overflow-x:auto}
+header{background:var(--sky);color:#fff;padding-bottom:0!important}
+header p{font-size:19px;max-width:62ch;margin-top:16px}
+header nav{display:flex;gap:22px;margin-top:8px}header nav a{color:#fff;flex:none;padding:10px 0;font-weight:600}
+#peaks{display:block;width:100%;min-width:640px;height:400px;margin-top:8px}
+#peaks text{font:600 15px Barlow,Arial,sans-serif;fill:#fff}#peaks .s{font-weight:500;font-size:13.5px}
+.rank{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:clamp(24px,4vw,56px);margin-top:20px}
+label{display:flex;justify-content:space-between;font-weight:600}
+input[type=range]{width:100%;height:44px;margin:0 0 6px;accent-color:var(--bar)}
+button{font:600 16px Barlow,Arial,sans-serif;min-height:44px;padding:0 16px;border:2px solid var(--bar);background:none;color:var(--ink);border-radius:4px;cursor:pointer}
+#list{list-style:none;margin:0;padding:0}
+#list li{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,3fr) 52px;gap:18px;align-items:center;padding:12px 0;border-top:1px solid var(--line);view-transition-name:match-element}
+#list b{font-size:19px;line-height:1.2}#list strong{font-size:30px;text-align:right;line-height:1}
+#list li:first-child strong{color:var(--red)}
+.four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;font-size:14px}
+.four i{display:block;height:9px;background:var(--line);margin-top:3px}.four u{display:block;height:100%;background:var(--bar)}
+@media(prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none}}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.tint{background:var(--tint)}
+table{border-collapse:collapse;width:100%;min-width:980px;font-size:15.5px;line-height:1.4}
+th,td{text-align:left;vertical-align:top;padding:12px 16px 12px 0;border-bottom:1px solid var(--line)}thead th{border-bottom:2px solid var(--ink)}
+td b{font-size:18px}.note{font-size:15px;color:var(--soft)}
+article{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:14px clamp(24px,4vw,56px);padding:30px 0;border-top:2px solid var(--ink)}
+article>div:first-child p:first-of-type{font-size:19px;margin-top:10px;line-height:1.45}
+dl{margin:0}dt{font-weight:700}dd{margin:0 0 12px}
+ol.legs{list-style:none;padding:0;margin:14px 0 0}
+.legs li{position:relative;padding:0 0 12px 26px;line-height:1.35}
+.legs li::before{content:"";position:absolute;left:0;top:4px;width:12px;height:12px;border-radius:50%;background:var(--bg);border:3px solid var(--bar);z-index:1}
+.legs li:not(:last-child)::after{content:"";position:absolute;left:5px;top:12px;bottom:-6px;width:2px;background:var(--bar)}
+.legs li:last-child::before{background:var(--red);border-color:var(--red)}
+.stay{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end;margin:16px 0}
+.stay label{display:block}input[type=number]{display:block;font:600 16px Barlow,Arial;width:96px;height:44px;padding:0 10px;border:2px solid var(--bar);border-radius:4px;background:var(--bg);color:var(--ink)}
+.btns{display:flex;flex-wrap:wrap;gap:10px}.btns a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;background:var(--sky);color:#fff;text-decoration:none;font-weight:600;border-radius:4px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px clamp(24px,4vw,56px)}
+.two ul,.two ol{margin:0;padding-left:20px}.two li{margin-bottom:10px}
+footer{background:var(--sky);color:#fff}footer a{color:#fff}footer ul{columns:2 280px;padding-left:18px;font-size:15px}
+@media(max-width:820px){.rank,article,.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){#list li{grid-template-columns:minmax(0,1fr) 52px;gap:8px 12px}#list .four{grid-column:1/-1;grid-row:2;font-size:13px}}
+</style></head><body>
+<header class="band"><div class="in">
+<h1>After Chamonix, go to Zinal</h1>
+<p>It is the best fit for four people wanting two proper bedrooms at about £400 each, with quiet slopes and very good off-piste, 3 h 56 min away by public transport. Verbier is closer and bigger, but the two-bedroom apartments I found there are over budget. The second week runs Saturday 30 January to Saturday 6 February 2027.</p>
+<nav class="scroll" aria-label="Sections"><a href="#ranking">Ranking</a><a href="#compare">Side by side</a><a href="#places">Each area</a><a href="#stay">Places to stay</a><a href="#next">What to do next</a></nav>
+<div class="scroll" tabindex="0" role="region" aria-label="Chart of travel time and altitude"><svg id="peaks" role="img" aria-label="Eight ski areas placed by hours from Chamonix, with peak height showing the top lift. The same figures are in the table below."></svg></div>
+</div></header>
+<main>
+<section class="band" id="ranking"><div class="in"><h2>Set what matters most</h2>
+<p>The scores out of five for each area are my judgement, based on the facts further down. The last one asks how likely you are to find two proper bedrooms for four at £400 each. Move a slider and the order changes.</p>
+<div class="rank"><form id="f"></form><div><ol id="list"></ol></div></div>
+<p id="st" role="status" class="vh"></p></div></section>
+
+<section class="band tint" id="compare"><div class="in"><h2>Side by side</h2>
+<div class="scroll" tabindex="0" role="region" aria-label="Comparison table"><table><thead><tr><th>Area</th><th>Journey, Sat 30 Jan</th><th>Village to top lift</th><th>Snow depth now</th><th>6-day adult pass</th><th>Self-catering</th><th>Getting home</th></tr></thead><tbody id="tb"></tbody></table></div>
+<p class="note" style="margin-top:14px">Swiss depths are SLF automatic station readings from 23 December, close to each area. Stations sit at different heights and wind can strip or load them, so read them as a guide. They describe today, not 30 January.</p></div></section>
+
+<section class="band" id="places"><div class="in"><h2>Each area in detail</h2><div id="arts"></div></div></section>
+
+<section class="band tint" id="stay"><div class="in"><h2>Check self-catering for your dates</h2>
+<p>I could not confirm live availability. These links open Booking.com for 30 January to 6 February with your group size, asking for whole homes with at least two bedrooms. The budget is £1,600 for the week, about £230 a night.</p>
+<div class="stay"><label for="n">Adults<input type="number" id="n" min="1" max="16" value="4"></label><div class="btns" id="links"></div></div>
+<p>Most apartments change over on Saturday, which suits you. French half-term does not start until 6 February, so you miss the busiest weeks. Try the resort's own rental agencies too, as many Swiss apartments never appear on Booking.com.</p></div></section>
+
+<section class="band" id="next"><div class="in"><div class="two"><div><h2>What to do next</h2><ol>
+<li>Ask Swisspeak Resorts Zinal for a two-bedroom price for four. Check that it includes cleaning, linen and tourist tax. Book this first, as it is the part most likely to run out.</li>
+<li>Take the 08:27 train from Chamonix, which meets the direct 11:20 bus from Sierre. You reach Zinal at 12:23.</li>
+<li>Check this season’s 6-day pass price with the Grimentz-Zinal lift company.</li>
+<li>Book a mountain guide for a day or two early in the week, especially for glacier or unfamiliar terrain.</li>
+<li>Check the Mont-Blanc Express the evening before. It crosses a mountain pass and heavy snow can stop it. Keep a road transfer number as backup.</li></ol></div>
+<div><h2>Things to watch</h2><ul>
+<li><b>Avalanche risk.</b> On 23 December the danger was moderate (2 of 5) in most of these Swiss areas and considerable (3) in southern Urseren, by Andermatt. The bulletin reports persistent weak layers above 2,200 m in upper Val de Bagnes, Hérens, Anniviers, Zermatt and southern Urseren. These can last for weeks, so read the bulletin daily.</li>
+<li><b>World Championships.</b> Crans-Montana hosts alpine skiing from 1 to 14 February. Expect busier trains through Sierre, which matters most for your trip home from Grimentz-Zinal.</li>
+<li><b>Insurance.</b> Check it covers off-piste, touring and glacier travel without a guide.</li></ul></div></div>
+<h2 style="margin-top:40px">Looked at and left out</h2><div class="two"><p><b>Courmayeur and La Thuile.</b> Courmayeur is only 45 minutes away by direct bus for €15, but you can visit it as a day trip during your Chamonix week.</p><p><b>Saas-Fee.</b> An easy 4 h 07 min journey and very high, but crevassed glacier limits the off-piste.</p><p><b>Davos.</b> Good touring, but 7 h 36 min with four or five changes.</p><p><b>St Anton and La Grave.</b> Superb terrain. The timetable gives almost 10 hours to St Anton, and La Grave has no practical public transport route from Chamonix.</p></div></div></section>
+</main>
+<footer class="band"><div class="in"><h2>Sources</h2><p>Checked 23 December 2026. Terrain descriptions and lift altitudes also draw on general knowledge. Prices can change, so confirm before you pay.</p><ul id="src"></ul></div></footer>
+<script>
+{
+const C=[['snow','Snow-sure'],['off','Off-piste and touring'],['trip','Easy journey'],['stay','Two-bedroom stay on budget']];
+const D=[
+{id:'grimentz',n:'Grimentz-Zinal, Val d’Anniviers',s:'Zinal',q:'Zinal',h:3.93,t:'3 h 56 min',ch:'3 trains, 1 bus (to Zinal)',lo:1570,hi:2900,v:[4,4,4,4],
+ snow:'113 cm at 2,640 m',pass:'About CHF 339 (season not stated)',sc:'Best fit. A two-bedroom in Grimentz is listed at £1,030 to £1,946 a week',home:'Geneva Airport 3 h 59 min',
+ why:'The top choice for this budget: two bedrooms look realistic, the slopes are quiet and the off-piste is very good.',
+ legs:['08:27 Chamonix, train','09:13 Vallorcine, train','10:17 Martigny, train','11:20 Sierre, direct bus','12:23 Zinal'],
+ d:[['Off-piste','Long unpisted runs drop from the cable car linking the two villages. Zinal has a freeride zone and avalanche training centre at Gardes de Bordon.'],['Touring','High 4,000 m country at the head of the valley, with day tours from Zinal and the Moiry side.'],['Where to stay','Start with Swisspeak Resorts Zinal, a large apartment complex. Ask for two separate bedrooms, not a sofa bed. Grimentz is prettier and also has two-bedroom apartments.'],['Watch out for','A smaller lift system than Verbier. Some buses need an extra change at Vissoie. For Grimentz, change there and arrive at 12:19.']]},
+{id:'verbier',n:'Verbier, 4 Vallées',s:'Verbier',q:'Verbier',h:2.73,t:'2 h 44 min',ch:'3 trains, then gondola',lo:1500,hi:3330,v:[4,5,5,1],
+ snow:'115 cm at 2,550 m',pass:'CHF 409, or about CHF 368 bought 10 days ahead',sc:'Over budget. Two bedrooms in Le Châble from CHF 2,100 a week',home:'Geneva Airport 2 h 44 min',
+ why:'The best skiing for the least travel, but no two-bedroom apartment found within budget. You step off the train beside the gondola and can be skiing the same afternoon.',
+ legs:['08:27 Chamonix, train','09:13 Vallorcine, train','10:30 Martigny, train','10:58 Le Châble, gondola','11:11 Verbier'],
+ d:[['Off-piste','Mont Fort backside, Stairway to Heaven and Bec des Étagnes are serious lines. Vallon d’Arbi is marked and avalanche-controlled but not groomed, which makes it a good first day.'],['Touring','Rosablanche is the classic day out. The high Val de Bagnes links into the Haute Route.'],['Where to stay','Le Châble puts you at the valley lift and train station. Etoile Rose there has two bedrooms at CHF 2,100 to 3,850 a week. Bruson is quieter, with tree skiing for storm days.'],['Watch out for','Fresh snow gets tracked quickly, and sunny lower slopes lose quality first.']]},
+{id:'andermatt',n:'Andermatt',s:'Andermatt',q:'Andermatt',h:5.88,t:'5 h 53 min',ch:'4 trains',lo:1444,hi:2961,v:[5,5,3,2],
+ snow:'59 cm at 2,209 m',pass:'About CHF 385',sc:'Tight. Booking.com average £253 a night, about £1,770 a week',home:'Zurich Airport 2 h 21 min',
+ why:'The pick for snow and steep north-facing terrain, if you accept most of a day on trains.',
+ legs:['08:27 Chamonix, train','09:13 Vallorcine, train','10:17 Martigny, train','12:08 Visp, train','14:20 Andermatt'],
+ d:[['Off-piste','Gemsstock is the draw: Felsental, Guspis, Giraffe and Geissberg all start from the top cable car.'],['Touring','Excellent and varied, with train-assisted tours around the Oberalp Pass and Realp.'],['Where to stay','Modern apartments at Andermatt Reuss and Alpine Apartments. Interhome lists small units from CHF 1,375 a week, dates not stated.'],['Watch out for','Gemsstock can close in wind and storms. The snow record is strong, but depths today are modest, and day tickets rise to CHF 99 from 1 February.']]},
+{id:'valdisere',n:'Val d’Isère and Tignes',s:'Val d’Isère',q:"Val d'Isère",h:6.9,t:'About 7 h',ch:'5 trains, then bus',lo:1850,hi:3456,v:[5,5,1,4],
+ snow:'65 cm at 1,850 m (resort report)',pass:'€468',sc:'The widest choice, but prices vary a lot',home:'Geneva Airport about 5 h',
+ why:'Excellent snow and masses of apartments, let down by a long, awkward journey.',
+ legs:['07:55 Chamonix, train','08:49 St-Gervais, train','09:42 La Roche-sur-Foron, train','10:39 Annecy, train','11:45 Chambéry, TGV','13:38 Bourg-St-Maurice, then S82 bus to Val d’Isère or S83 to Tignes'],
+ d:[['Off-piste','Huge range from the lifts. Le Fornet, Col Pers and Grand Vallon are favourites.'],['Touring','The Vanoise national park starts at the edge of the ski area, with tours such as Col des Fours and Col de la Sana.'],['Where to stay','Apartments from simple studios in La Daille and Tignes to large chalets in the old village.'],['Watch out for','Two of the rail connections are only 5 and 8 minutes. I could not get Saturday times for the last bus leg, so the 7 hours is an estimate. A shared road transfer would be far simpler.']]},
+{id:'zermatt',n:'Zermatt',s:'Zermatt',q:'Zermatt',h:4.33,t:'4 h 20 min',ch:'4 trains',lo:1620,hi:3883,v:[4,4,4,1],
+ snow:'61 cm at 2,752 m',pass:'About CHF 510 for a February week',sc:'Over budget. Two bedrooms from about CHF 3,570 a week',home:'Geneva Airport 4 h 11 min',
+ why:'The simplest long journey, trains all the way, to the highest lifts in the Alps. You pay for it.',
+ legs:['08:27 Chamonix, train','09:13 Vallorcine, train','10:17 Martigny, train','11:36 Visp, train','12:47 Zermatt'],
+ d:[['Off-piste','Stockhorn, Hohtälli and Rothorn hold high, cold snow, though the Stockhorn sector often opens late in the season.'],['Touring','Glacier tours at 4,000 m such as the Breithorn, with a guide or solid glacier skills.'],['Where to stay','Two-bedroom apartments for four were CHF 3,570 to 3,780 a week up to 30 January. Your week may cost more.'],['Watch out for','A dry climate, so altitude keeps snow rather than frequent storms bringing it.']]},
+{id:'arolla',n:'Arolla, Val d’Hérens',s:'Arolla',q:'Arolla',h:3.43,t:'3 h 26 min',ch:'3 trains, 2 buses',lo:2000,hi:2890,v:[4,4,4,2],
+ snow:'89 cm at 2,847 m',pass:'CHF 50 a day',sc:'Limited. More choice lower down in Evolène',home:'Geneva Airport 3 h 31 min',
+ why:'Choose this if touring is the main event. It is a tiny village at 2,000 m on the Haute Route.',
+ legs:['08:27 Chamonix, train','09:13 Vallorcine, train','10:17 Martigny, train','10:45 Sion, bus','11:35 Les Haudères, bus','11:53 Arolla'],
+ d:[['Off-piste','A handful of drag lifts, but real off-piste on several aspects straight from the top.'],['Touring','The best base here: Cabane des Dix, Pigne d’Arolla (3,787 m) and the Bertol hut all start from the village.'],['Where to stay','Few apartments, from roughly £117 a night. Book soon, or look at Evolène and Les Haudères.'],['Watch out for','Little to do in poor weather, and high tours need stable conditions that late January may not give you.']]},
+{id:'engelberg',n:'Engelberg, Titlis',s:'Engelberg',q:'Engelberg',h:6.43,t:'6 h 26 min',ch:'5 trains',lo:1015,hi:3020,v:[4,5,2,3],
+ snow:'84 cm at 2,149 m',pass:'Varies by date. About CHF 78 a day',sc:'Moderate, mostly Titlis Resort apartments',home:'Zurich Airport 2 h 09 min',
+ why:'Famous big descents, but further than Andermatt for a similar type of skiing.',
+ legs:['08:27 Chamonix, train','09:13 Vallorcine, train','10:17 Martigny, train','11:40 Lausanne, train','14:10 Lucerne, train','14:53 Engelberg'],
+ d:[['Off-piste','The Big Five: Laub, Steinberg, Sulz, Steintäli and Galtiberg. Laub drops about 1,000 m. Take a guide for Galtiberg.'],['Touring','Good, with a set of five circuits around the valley.'],['Where to stay','Titlis Resort apartments average roughly $206 to $253 a night on one comparison site.'],['Watch out for','The village is at only 1,000 m, so it can rain there while it snows above. Building work continues at the Titlis summit.']]},
+{id:'gressoney',n:'Monterosa, Gressoney',s:'Gressoney',q:'Gressoney-La-Trinité',h:5.42,t:'About 5 h 25 min',ch:'4 buses',lo:1825,hi:3275,v:[3,5,2,4],
+ snow:'107 cm (14 December report)',pass:'Varies by date. Punta Indren lift may cost €8 a day extra',sc:'Good value. From £118 a night in La Trinité',home:'Long: buses, then train towards Turin or Milan',
+ why:'The adventurous choice, with great freeriding, Italian food and fair prices, but four buses to get there.',
+ legs:['08:30 Chamonix Sud, bus through the tunnel (book ahead)','09:35 Courmayeur, bus','10:45 Aosta, bus','12:40 Pont-St-Martin, bus','13:55 Staffal'],
+ d:[['Off-piste','Punta Indren opens long, high descents towards both Gressoney and Alagna.'],['Touring','Monte Rosa glaciers and huts, best with a guide in midwinter.'],['Where to stay','Staffal is at the lifts. La Trinité and Champoluc have more to rent.'],['Watch out for','Snow depends on storms from the south. The Aosta to Pont-St-Martin time comes from a 2025 timetable, so check it. If you miss the 12:40, the next through bus is 14:00. The Aosta railway remains shut until about spring.']]}];
+const S=[['Swiss timetable data, 30 January 2027','https://transport.opendata.ch/'],['Mont-Blanc Express','https://www.mont-blanc-express.ch/en/perturbations-de-la-ligne-ferroviaire-fp48280'],['Chamonix to Courmayeur bus','https://aosta.arriva.it/en/courmayeur-chamonix/'],['Gressoney winter buses','https://visitmonterosa.com/en/ski-bus-19400'],['Aosta railway reopening','https://aostasera.it/notizie/politica/aosta-ivrea-il-treno-torna-a-gennaio-ma-si-ferma-a-pont-saint-martin/'],['Tarentaise buses S82 and S83','https://www.altibus.com/en/les-fiches-horaires/'],['SLF snow and avalanche bulletin','https://www.slf.ch/en/avalanche-bulletin-and-snow-situation/'],['Val d’Isère snow report','https://www.valdisere.com/en/live/snow-in-val-disere/'],['Snow round-up, 14 December','https://www.mountainwatch.com/Snow-news/world-snow-wrap-dec-142026-northern-hemisphere-season-gathers-momentum/'],['Verbier 4 Vallées prices','https://verbier4vallees.ch/en/useful-information/prices-winter'],['Grimentz-Zinal pass and snow','https://snow.myswitzerland.com/snow_reports/grimentz-zinal-anniviers-140/'],['Andermatt day ticket prices','https://www.andermatt-sedrun-disentis.ch/en/stories/saisonsart-winter26-27'],['Andermatt 6-day pass','https://skiboard.ch/guides/ski-pass-prices-switzerland'],['Zermatt pass','https://monsguide.com/guides/resort-guides/zermatt/lift-passes-ski-area/'],['Tignes and Val d’Isère pass','https://en.tignes.net/skiing/ski-pass-you-need'],['Arolla pass','https://www.stations-de-ski.ch/en/stations-de-ski-valaisannes/station-de-ski-arolla/'],['Monterosa lift passes','https://visitmonterosa.com/en/stagionali-monterosa-ski-19462'],['Vallon d’Arbi itinerary','https://verbier4vallees.ch/en/experiences-in-verbier/freeriding/vallon-darbi'],['Andermatt off-piste','https://andermatt-swissalps.ch/en/things-to-do/sports-activities/off-piste-skiing'],['Engelberg Big Five','https://www.engelberg.ch/en/winter/ski-tours-freeride/the-big-5/'],['Arolla to Cabane des Dix','https://sac-cas.ch/en/huts-and-tours/sac-route-portal/cabane-des-dix-cas-2147000078/ski-touring/from-arolla-2551'],['Grimentz self-catering','https://www.booking.com/self-catering/city/ch/grimentz.en-gb.html'],['Andermatt self-catering','https://www.booking.com/self-catering/city/ch/andermatt.en-gb.html'],['Grimentz two-bedroom prices','https://www.holidaylettings.co.uk/grimentz/hom_home_type.apartment/'],['Le Châble apartments','https://laruinette.com/holiday-accommodation'],['Zermatt apartment prices','https://www.zermattapartmentrentals.com/orgon.html'],['French school holidays','https://www.onisep.fr/vacances-scolaires-2026-2027'],['Crans-Montana 2027','https://www.valais.ch/en/events/fis-world-ski-championships']];
+const $=i=>document.getElementById(i);
+$('tb').innerHTML=D.map(d=>`<tr><th scope="row"><a href="#${d.id}">${d.n}</a></th><td><b>${d.t}</b><br>${d.ch}</td><td>${d.lo.toLocaleString('en-GB')} to ${d.hi.toLocaleString('en-GB')} m</td><td>${d.snow}</td><td>${d.pass}</td><td>${d.sc}</td><td>${d.home}</td></tr>`).join('');
+$('arts').innerHTML=D.map(d=>`<article id="${d.id}"><div><h3>${d.n}</h3><p>${d.why}</p><ol class="legs">${d.legs.map(l=>`<li>${l}</li>`).join('')}</ol></div><dl>${d.d.map(x=>`<dt>${x[0]}</dt><dd>${x[1]}</dd>`).join('')}</dl></article>`).join('');
+$('src').innerHTML=S.map(s=>`<li><a href="${s[1]}">${s[0]}</a></li>`).join('');
+$('f').innerHTML=C.map(c=>`<label for="w-${c[0]}">${c[1]}<span id="o-${c[0]}"></span></label><input type="range" id="w-${c[0]}" min="0" max="5" step="1" value="3">`).join('')+'<button type="button" id="reset">Weigh all equally</button>';
+$('list').innerHTML=D.map(d=>`<li data-id="${d.id}"><b><a href="#${d.id}">${d.n}</a></b><div class="four">${C.map((c,i)=>`<span>${['Snow','Off-piste','Journey','Stay'][i]} ${d.v[i]}<i><u style="width:${d.v[i]*20}%"></u></i></span>`).join('')}</div><strong></strong></li>`).join('');
+const W=['ignore','slightly','somewhat','matters','a lot','most'],list=$('list'),lis=Object.fromEntries([...list.children].map(l=>[l.dataset.id,l]));
+const store=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
+let order=D.map(d=>d.id).join();
+const rank=quiet=>{
+ const w=C.map(c=>+$('w-'+c[0]).value),sum=w.reduce((a,b)=>a+b,0);
+ C.forEach((c,i)=>{$('o-'+c[0]).textContent=W[w[i]];$('w-'+c[0]).setAttribute('aria-valuetext',W[w[i]])});
+ const r=D.map(d=>({d,p:sum?Math.round(d.v.reduce((a,x,i)=>a+x*w[i],0)/sum*20):0})).sort((a,b)=>b.p-a.p);
+ r.forEach(x=>lis[x.d.id].querySelector('strong').textContent=sum?x.p:'–');
+ const o=r.map(x=>x.d.id).join();
+ if(o!==order){order=o;
+  const mv='moveBefore'in Element.prototype?n=>list.moveBefore(n,null):n=>list.append(n),up=()=>r.forEach(x=>mv(lis[x.d.id]));
+  if(quiet)up();else if(list.startViewTransition)list.startViewTransition(up);else if(document.startViewTransition)document.startViewTransition(up);else up();}
+ if(!quiet)$('st').textContent=sum?`${r[0].d.n} ranks first with ${r[0].p} out of 100`:'All sliders are at zero, so nothing is ranked';
+};
+try{const s=JSON.parse(store('ski2-w')||'null');if(s)C.forEach((c,i)=>{if(s[i]>=0&&s[i]<=5)$('w-'+c[0]).value=s[i]})}catch(e){}
+const save=()=>store('ski2-w',JSON.stringify(C.map(c=>+$('w-'+c[0]).value)));
+$('f').addEventListener('input',()=>{rank();save()});$('f').addEventListener('submit',e=>e.preventDefault());
+$('reset').addEventListener('click',()=>{C.forEach(c=>$('w-'+c[0]).value=3);rank();save()});
+const links=()=>{const n=Math.min(16,Math.max(1,parseInt($('n').value)||1));$('links').innerHTML=D.map(d=>`<a href="https://www.booking.com/searchresults.en-gb.html?ss=${encodeURIComponent(d.q)}&amp;checkin=2027-01-30&amp;checkout=2027-02-06&amp;group_adults=${n}&amp;no_rooms=1&amp;group_children=0&amp;nflt=privacy_type%3D3%3Bentire_place_bedroom_count%3D2">${d.s}</a>`).join('')};
+if(+store('ski2-n')>0)$('n').value=store('ski2-n');
+$('n').addEventListener('input',()=>{links();store('ski2-n',$('n').value)});
+const svg=$('peaks');
+const draw=()=>{
+ const w=svg.clientWidth,g=300,x=h=>30+(h-2.2)/(7.35-2.2)*(w-60),y=m=>g-(m-900)/3000*225;
+ const P=[...D].sort((a,b)=>a.h-b.h),bw=Math.min(105,w/9);
+ let s=`<defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#bcd8f7"/></linearGradient></defs>`;
+ let far=`M0 ${g}`;for(let i=0;i<=12;i++)far+=`L${w*i/12} ${g-(i%2?150:85)-(i*37%50)}`;s+=`<path d="${far}L${w} ${g}Z" fill="#fff" opacity=".13"/>`;
+ [...P].sort((a,b)=>b.hi-a.hi).forEach(d=>{const X=x(d.h),t=y(d.hi),H=g-t;
+  s+=`<path d="M${X-bw*.72} ${g}L${X-bw*.38} ${t+H*.5}L${X-bw*.22} ${t+H*.4}L${X} ${t}L${X+bw*.18} ${t+H*.34}L${X+bw*.32} ${t+H*.42}L${X+bw*.72} ${g}Z" fill="url(#g)"/><path d="M${X} ${t}L${X+bw*.18} ${t+H*.34}L${X+bw*.32} ${t+H*.42}L${X+bw*.72} ${g}H${X+bw*.12}L${X-bw*.06} ${t+H*.6}L${X+bw*.06} ${t+H*.35}Z" fill="#6ea6e6"/>`});
+ P.forEach((d,i)=>{const X=x(d.h),r=i%2?46:0,e='middle',lx=X;
+  s+=`<text x="${X}" y="${y(d.hi)-9}" text-anchor="middle" class="s">${d.hi.toLocaleString('en-GB')} m</text><path d="M${X} ${g}V${g+10+r}" stroke="#fff" stroke-width="1.5"/><circle cx="${X}" cy="${g}" r="5" fill="${d.id=='grimentz'?'#ff4d61':'#fff'}"/><text x="${lx}" y="${g+27+r}" text-anchor="${e}">${d.s}</text><text x="${lx}" y="${g+44+r}" text-anchor="${e}" class="s">${d.t}</text>`});
+ s+=`<path d="M0 ${g}H${w}" stroke="#fff" stroke-width="2"/><text x="4" y="22" class="s">Further right is a longer journey. Peak height is the top lift.</text>`;
+ svg.innerHTML=s};
+rank(true);links();draw();const ro=new ResizeObserver(draw);ro.observe(svg);
+}
+</script></body></html>
